@@ -1,0 +1,13 @@
+{
+  "name": "chaos-race-3d",
+  "version": "1.0.0",
+  "description": "3D multiplayer obstacle racing game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  }
+}
