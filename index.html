@@ -1,0 +1,3152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,
+               initial-scale=1.0,
+               maximum-scale=1.0,
+               user-scalable=no">
+
+<title>Chaos Race 3D</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #101018;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+canvas {
+    display: block;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+}
+
+#hud {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    pointer-events: none;
+    z-index: 20;
+}
+
+.panel {
+    background: rgba(10,10,20,.78);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 10px 15px;
+    color: white;
+    backdrop-filter: blur(8px);
+}
+
+#position {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+#timer {
+    font-size: 20px;
+}
+
+#mapName {
+    font-size: 14px;
+    opacity: .8;
+}
+
+#menu {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(50,80,150,.35),
+            rgba(0,0,0,.94)
+        );
+
+    color: white;
+}
+
+.menuBox {
+    width: min(900px, 94vw);
+    max-height: 94vh;
+    overflow-y: auto;
+
+    padding: 28px;
+    border-radius: 24px;
+
+    background: rgba(18,18,30,.96);
+    border: 1px solid rgba(255,255,255,.18);
+
+    box-shadow: 0 25px 80px rgba(0,0,0,.6);
+
+    text-align: center;
+}
+
+.logo {
+    font-size: clamp(38px, 8vw, 72px);
+    font-weight: 900;
+    letter-spacing: -4px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #aeb5cc;
+    margin-bottom: 25px;
+}
+
+.mapGrid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(140px, 1fr));
+
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.mapCard {
+    min-height: 115px;
+    padding: 15px;
+
+    border-radius: 17px;
+
+    background: #252538;
+    border: 2px solid transparent;
+
+    color: white;
+    cursor: pointer;
+
+    transition:
+        transform .15s,
+        border-color .15s,
+        background .15s;
+}
+
+.mapCard:hover {
+    transform: translateY(-3px);
+    background: #30304a;
+}
+
+.mapCard.selected {
+    border-color: white;
+    background: #383854;
+}
+
+.mapEmoji {
+    font-size: 35px;
+}
+
+.mapTitle {
+    margin-top: 7px;
+    font-weight: bold;
+}
+
+.mapDescription {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #aaaec0;
+}
+
+button {
+    border: 0;
+    border-radius: 13px;
+
+    padding: 13px 22px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    background: white;
+    color: #111;
+
+    transition:
+        transform .12s,
+        opacity .12s;
+}
+
+button:active {
+    transform: scale(.94);
+}
+
+.bigButton {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.secondary {
+    background: #29293b;
+    color: white;
+}
+
+#onlineBox {
+    margin-top: 20px;
+    padding: 18px;
+
+    border-radius: 16px;
+
+    background: #141421;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+
+    margin: 7px 0;
+
+    border-radius: 10px;
+
+    border: 1px solid #44445c;
+
+    background: #090910;
+    color: white;
+
+    font-size: 18px;
+    text-align: center;
+
+    outline: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#countdown {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 40;
+
+    pointer-events: none;
+
+    color: white;
+
+    font-size: clamp(70px, 18vw, 180px);
+    font-weight: 900;
+
+    text-shadow:
+        0 8px 30px rgba(0,0,0,.8);
+}
+
+#result {
+    position: fixed;
+    inset: 0;
+
+    z-index: 60;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0,0,0,.75);
+
+    color: white;
+}
+
+.resultBox {
+    width: min(500px, 90vw);
+    padding: 35px;
+
+    border-radius: 25px;
+
+    text-align: center;
+
+    background: #191927;
+
+    border: 1px solid rgba(255,255,255,.2);
+}
+
+.resultTitle {
+    font-size: 45px;
+    font-weight: 900;
+}
+
+.resultText {
+    margin: 15px 0 25px;
+    color: #bfc2d5;
+}
+
+#touchControls {
+    position: fixed;
+    inset: 0;
+
+    z-index: 30;
+
+    pointer-events: none;
+}
+
+#joystick {
+    position: absolute;
+    left: 25px;
+    bottom: 30px;
+
+    width: 145px;
+    height: 145px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.12);
+
+    border: 2px solid rgba(255,255,255,.25);
+
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#stick {
+    position: absolute;
+
+    width: 62px;
+    height: 62px;
+
+    left: 41px;
+    top: 41px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.55);
+}
+
+.touchButtons {
+    position: absolute;
+    right: 25px;
+    bottom: 25px;
+
+    display: flex;
+    gap: 12px;
+
+    align-items: flex-end;
+}
+
+.touchButton {
+    width: 78px;
+    height: 78px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.18);
+    color: white;
+
+    border: 2px solid rgba(255,255,255,.25);
+
+    font-size: 13px;
+
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.touchButton.jump {
+    width: 92px;
+    height: 92px;
+}
+
+#roomInfo {
+    margin-top: 12px;
+
+    padding: 12px;
+
+    background: #090910;
+    border-radius: 10px;
+
+    font-family: monospace;
+    font-size: 24px;
+    letter-spacing: 4px;
+}
+
+#status {
+    min-height: 20px;
+    margin-top: 10px;
+    color: #ffcc66;
+}
+
+@media (pointer:fine) {
+    #touchControls {
+        display: none;
+    }
+}
+
+@media (max-width:600px) {
+
+    .menuBox {
+        padding: 20px;
+    }
+
+    .mapGrid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    #hud {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+    }
+
+    .panel {
+        padding: 8px 10px;
+    }
+
+    #position {
+        font-size: 18px;
+    }
+
+    #timer {
+        font-size: 16px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<!-- HUD -->
+
+<div id="hud">
+
+    <div class="panel">
+
+        <div id="position">
+            1 / 12
+        </div>
+
+        <div id="mapName">
+            Rainbow Rush
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <div id="timer">
+            00:00
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MENU -->
+
+<div id="menu">
+
+    <div class="menuBox">
+
+        <div class="logo">
+            CHAOS RACE
+        </div>
+
+        <div class="subtitle">
+            Original 3D obstacle racing
+        </div>
+
+        <h2>
+            Choose your map
+        </h2>
+
+        <div
+            id="mapGrid"
+            class="mapGrid">
+        </div>
+
+        <button
+            class="bigButton"
+            id="botButton">
+            🤖 PLAY WITH BOTS
+        </button>
+
+        <button
+            class="bigButton secondary"
+            id="createButton">
+            🌐 CREATE ONLINE RACE
+        </button>
+
+        <div id="onlineBox">
+
+            <h3>
+                Join a friend's race
+            </h3>
+
+            <input
+                id="inviteInput"
+                maxlength="6"
+                placeholder="6-CHARACTER CODE"
+                autocomplete="off">
+
+            <button
+                class="bigButton"
+                id="joinButton">
+                🔑 JOIN RACE
+            </button>
+
+            <div id="roomInfo">
+                ------
+            </div>
+
+            <div id="status"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- COUNTDOWN -->
+
+<div
+    id="countdown"
+    class="hidden">
+</div>
+
+<!-- RESULT -->
+
+<div
+    id="result"
+    class="hidden">
+
+    <div class="resultBox">
+
+        <div
+            id="resultTitle"
+            class="resultTitle">
+            🏆 FINISHED!
+        </div>
+
+        <div
+            id="resultText"
+            class="resultText">
+        </div>
+
+        <button
+            id="restartButton">
+            🔄 PLAY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+<!-- TOUCH CONTROLS -->
+
+<div id="touchControls">
+
+    <div id="joystick">
+        <div id="stick"></div>
+    </div>
+
+    <div class="touchButtons">
+
+        <button
+            class="touchButton"
+            id="diveButton">
+            DIVE
+        </button>
+
+        <button
+            class="touchButton jump"
+            id="jumpButton">
+            JUMP
+        </button>
+
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script type="module">
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
+/* =========================================================
+   BASIC SETUP
+========================================================= */
+
+const scene =
+    new THREE.Scene();
+
+scene.background =
+    new THREE.Color(0x87ceeb);
+
+scene.fog =
+    new THREE.Fog(
+        0x87ceeb,
+        35,
+        180
+    );
+
+const camera =
+    new THREE.PerspectiveCamera(
+        65,
+        innerWidth / innerHeight,
+        0.1,
+        500
+    );
+
+const renderer =
+    new THREE.WebGLRenderer({
+        antialias: true
+    });
+
+renderer.setPixelRatio(
+    Math.min(devicePixelRatio, 2)
+);
+
+renderer.setSize(
+    innerWidth,
+    innerHeight
+);
+
+renderer.shadowMap.enabled = true;
+
+document
+    .getElementById("game")
+    .appendChild(renderer.domElement);
+
+/* =========================================================
+   LIGHTING
+========================================================= */
+
+const ambient =
+    new THREE.HemisphereLight(
+        0xffffff,
+        0x557755,
+        2
+    );
+
+scene.add(ambient);
+
+const sun =
+    new THREE.DirectionalLight(
+        0xffffff,
+        2.5
+    );
+
+sun.position.set(
+    30,
+    50,
+    20
+);
+
+sun.castShadow = true;
+
+sun.shadow.mapSize.width = 2048;
+sun.shadow.mapSize.height = 2048;
+
+scene.add(sun);
+
+/* =========================================================
+   GAME DATA
+========================================================= */
+
+const maps = [
+
+    {
+        id: "rainbow",
+        name: "Rainbow Rush",
+        emoji: "🌈",
+        description: "Spinners and moving blocks",
+        sky: 0x73c8ff,
+        ground: 0x65d68a
+    },
+
+    {
+        id: "factory",
+        name: "Factory Frenzy",
+        emoji: "🏭",
+        description: "Hammers and conveyors",
+        sky: 0x555568,
+        ground: 0x44444c
+    },
+
+    {
+        id: "lava",
+        name: "Lava Leap",
+        emoji: "🌋",
+        description: "Jump across the volcano",
+        sky: 0xff875f,
+        ground: 0x552222
+    },
+
+    {
+        id: "ice",
+        name: "Ice Mountain",
+        emoji: "❄️",
+        description: "Slippery ice obstacles",
+        sky: 0xb9edff,
+        ground: 0xdffaff
+    },
+
+    {
+        id: "space",
+        name: "Space Station",
+        emoji: "🚀",
+        description: "Low-gravity cosmic chaos",
+        sky: 0x09091e,
+        ground: 0x24244d
+    },
+
+    {
+        id: "jungle",
+        name: "Jungle Jumble",
+        emoji: "🌴",
+        description: "Logs and swinging obstacles",
+        sky: 0x6bc48b,
+        ground: 0x3e8c55
+    }
+
+];
+
+let selectedMap =
+    maps[0];
+
+let gameStarted = false;
+
+let onlineMode = false;
+
+let socket = null;
+
+let roomCode = null;
+
+let myColor = null;
+
+let remotePlayers = {};
+
+let startTime = 0;
+
+let finished = false;
+
+let playerPlace = 1;
+
+const TOTAL_PLAYERS = 12;
+
+/* =========================================================
+   PLAYER
+========================================================= */
+
+const player =
+    new THREE.Group();
+
+scene.add(player);
+
+const bodyMaterial =
+    new THREE.MeshStandardMaterial({
+        color: 0xff3b63,
+        roughness: .65
+    });
+
+const body =
+    new THREE.Mesh(
+        new THREE.CapsuleGeometry(
+            .48,
+            .85,
+            8,
+            16
+        ),
+        bodyMaterial
+    );
+
+body.position.y = 1.05;
+
+body.castShadow = true;
+
+player.add(body);
+
+const headMaterial =
+    new THREE.MeshStandardMaterial({
+        color: 0xffd1b3
+    });
+
+const head =
+    new THREE.Mesh(
+        new THREE.SphereGeometry(
+            .36,
+            20,
+            20
+        ),
+        headMaterial
+    );
+
+head.position.y = 1.75;
+
+head.castShadow = true;
+
+player.add(head);
+
+/* =========================================================
+   PLAYER PHYSICS
+========================================================= */
+
+const velocity =
+    new THREE.Vector3();
+
+const playerBox =
+    new THREE.Box3();
+
+let onGround = true;
+
+let jumping = false;
+
+let diving = false;
+
+const gravity = -24;
+
+const moveSpeed = 10;
+
+const jumpPower = 10;
+
+let playerStart =
+    new THREE.Vector3(
+        0,
+        0,
+        0
+    );
+
+/* =========================================================
+   INPUT
+========================================================= */
+
+const keys = {};
+
+window.addEventListener(
+    "keydown",
+    e => {
+
+        keys[e.key.toLowerCase()] = true;
+
+        if (
+            e.key === " " ||
+            e.key === "ArrowUp"
+        ) {
+            jump();
+        }
+
+        if (
+            e.key.toLowerCase() === "q"
+        ) {
+            dive();
+        }
+
+    }
+);
+
+window.addEventListener(
+    "keyup",
+    e => {
+
+        keys[e.key.toLowerCase()] =
+            false;
+
+    }
+);
+
+/* =========================================================
+   TOUCH JOYSTICK
+========================================================= */
+
+const joystick =
+    document.getElementById(
+        "joystick"
+    );
+
+const stick =
+    document.getElementById(
+        "stick"
+    );
+
+let joystickActive = false;
+
+let joyX = 0;
+let joyY = 0;
+
+function updateJoystick(e) {
+
+    const rect =
+        joystick.getBoundingClientRect();
+
+    const centerX =
+        rect.left + rect.width / 2;
+
+    const centerY =
+        rect.top + rect.height / 2;
+
+    let dx =
+        e.clientX - centerX;
+
+    let dy =
+        e.clientY - centerY;
+
+    const max =
+        rect.width / 2 - 32;
+
+    const length =
+        Math.sqrt(
+            dx * dx +
+            dy * dy
+        );
+
+    if (length > max) {
+
+        dx =
+            dx / length * max;
+
+        dy =
+            dy / length * max;
+    }
+
+    joyX =
+        dx / max;
+
+    joyY =
+        dy / max;
+
+    stick.style.transform =
+        `translate(${dx}px, ${dy}px)`;
+}
+
+joystick.addEventListener(
+    "pointerdown",
+    e => {
+
+        joystickActive = true;
+
+        joystick.setPointerCapture(
+            e.pointerId
+        );
+
+        updateJoystick(e);
+    }
+);
+
+joystick.addEventListener(
+    "pointermove",
+    e => {
+
+        if (joystickActive) {
+            updateJoystick(e);
+        }
+
+    }
+);
+
+joystick.addEventListener(
+    "pointerup",
+    resetJoystick
+);
+
+joystick.addEventListener(
+    "pointercancel",
+    resetJoystick
+);
+
+function resetJoystick() {
+
+    joystickActive = false;
+
+    joyX = 0;
+    joyY = 0;
+
+    stick.style.transform =
+        "translate(0px, 0px)";
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+document
+    .getElementById("jumpButton")
+    .addEventListener(
+        "pointerdown",
+        e => {
+            e.preventDefault();
+            jump();
+        }
+    );
+
+document
+    .getElementById("diveButton")
+    .addEventListener(
+        "pointerdown",
+        e => {
+            e.preventDefault();
+            dive();
+        }
+    );
+
+/* =========================================================
+   JUMP
+========================================================= */
+
+function jump() {
+
+    if (!gameStarted) return;
+
+    if (!onGround) return;
+
+    velocity.y =
+        jumpPower;
+
+    onGround = false;
+
+    jumping = true;
+}
+
+/* =========================================================
+   DIVE
+========================================================= */
+
+function dive() {
+
+    if (!gameStarted) return;
+
+    diving = true;
+
+    velocity.z += 7;
+
+    setTimeout(
+        () => {
+            diving = false;
+        },
+        500
+    );
+}
+
+/* =========================================================
+   MAP OBJECTS
+========================================================= */
+
+let mapObjects = [];
+
+function clearMap() {
+
+    for (
+        const object
+        of mapObjects
+    ) {
+
+        scene.remove(object);
+
+    }
+
+    mapObjects = [];
+}
+
+/* =========================================================
+   MATERIAL HELPERS
+========================================================= */
+
+function material(color) {
+
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness: .7
+    });
+
+}
+
+function box(
+    x,
+    y,
+    z,
+    sx,
+    sy,
+    sz,
+    color
+) {
+
+    const mesh =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                sx,
+                sy,
+                sz
+            ),
+            material(color)
+        );
+
+    mesh.position.set(
+        x,
+        y,
+        z
+    );
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    scene.add(mesh);
+
+    mapObjects.push(mesh);
+
+    return mesh;
+}
+
+function cylinder(
+    x,
+    y,
+    z,
+    radius,
+    height,
+    color
+) {
+
+    const mesh =
+        new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                radius,
+                radius,
+                height,
+                24
+            ),
+            material(color)
+        );
+
+    mesh.position.set(
+        x,
+        y,
+        z
+    );
+
+    mesh.castShadow = true;
+
+    scene.add(mesh);
+
+    mapObjects.push(mesh);
+
+    return mesh;
+}
+
+/* =========================================================
+   COURSE
+========================================================= */
+
+let finishZ = -160;
+
+function createCourse() {
+
+    clearMap();
+
+    scene.background =
+        new THREE.Color(
+            selectedMap.sky
+        );
+
+    scene.fog.color =
+        new THREE.Color(
+            selectedMap.sky
+        );
+
+    createStartArea();
+
+    switch (selectedMap.id) {
+
+        case "rainbow":
+            createRainbow();
+            break;
+
+        case "factory":
+            createFactory();
+            break;
+
+        case "lava":
+            createLava();
+            break;
+
+        case "ice":
+            createIce();
+            break;
+
+        case "space":
+            createSpace();
+            break;
+
+        case "jungle":
+            createJungle();
+            break;
+
+    }
+
+    createFinish();
+
+}
+
+/* =========================================================
+   START
+========================================================= */
+
+function createStartArea() {
+
+    box(
+        0,
+        -1,
+        15,
+        28,
+        2,
+        25,
+        0x4c9dff
+    );
+
+    for (
+        let i = 0;
+        i < TOTAL_PLAYERS;
+        i++
+    ) {
+
+        const lane =
+            i % 6;
+
+        const row =
+            Math.floor(i / 6);
+
+        box(
+            -12 + lane * 4.8,
+            0,
+            10 + row * 5,
+            3.5,
+            .4,
+            3.5,
+            0xffffff
+        );
+
+    }
+
+}
+
+/* =========================================================
+   RAINBOW MAP
+========================================================= */
+
+function createRainbow() {
+
+    box(
+        0,
+        -1,
+        -25,
+        26,
+        2,
+        60,
+        0x65d68a
+    );
+
+    createSpinner(
+        0,
+        1,
+        -20,
+        14
+    );
+
+    createSpinner(
+        -3,
+        1,
+        -48,
+        17
+    );
+
+    createSpinner(
+        4,
+        1,
+        -75,
+        20
+    );
+
+    for (
+        let z = -100;
+        z > -145;
+        z -= 12
+    ) {
+
+        box(
+            Math.sin(z) * 5,
+            1,
+            z,
+            8,
+            2,
+            5,
+            0xff8ad8
+        );
+
+    }
+
+}
+
+/* =========================================================
+   FACTORY
+========================================================= */
+
+function createFactory() {
+
+    box(
+        0,
+        -1,
+        -35,
+        28,
+        2,
+        100,
+        0x3f4048
+    );
+
+    for (
+        let z = -15;
+        z > -145;
+        z -= 22
+    ) {
+
+        createHammer(
+            z
+        );
+
+    }
+
+    for (
+        let z = -40;
+        z > -130;
+        z -= 25
+    ) {
+
+        const block =
+            box(
+                0,
+                2,
+                z,
+                5,
+                4,
+                5,
+                0xffa52f
+            );
+
+        block.userData.moving = true;
+        block.userData.startX = -8;
+        block.userData.endX = 8;
+        block.userData.phase =
+            Math.random() * 6;
+
+    }
+
+}
+
+/* =========================================================
+   LAVA
+========================================================= */
+
+function createLava() {
+
+    box(
+        0,
+        -2,
+        -55,
+        30,
+        1,
+        140,
+        0xff3b1f
+    );
+
+    for (
+        let z = -15;
+        z > -150;
+        z -= 10
+    ) {
+
+        const x =
+            (Math.random() * 16) - 8;
+
+        const rock =
+            cylinder(
+                x,
+                0,
+                z,
+                3,
+                1.5,
+                0x555555
+            );
+
+        rock.userData.safe =
+            true;
+
+    }
+
+    for (
+        let i = 0;
+        i < 15;
+        i++
+    ) {
+
+        const lava =
+            cylinder(
+                (Math.random() * 22) - 11,
+                -.9,
+                -20 -
+                Math.random() * 120,
+                1.2,
+                .2,
+                0xffb000
+            );
+
+        lava.userData.hazard =
+            true;
+
+    }
+
+}
+
+/* =========================================================
+   ICE
+========================================================= */
+
+function createIce() {
+
+    box(
+        0,
+        -1,
+        -60,
+        28,
+        2,
+        130,
+        0xdffaff
+    );
+
+    for (
+        let z = -15;
+        z > -145;
+        z -= 18
+    ) {
+
+        const ice =
+            box(
+                Math.sin(z) * 7,
+                1,
+                z,
+                7,
+                2,
+                5,
+                0x83dfff
+            );
+
+        ice.userData.slippery =
+            true;
+
+    }
+
+    for (
+        let z = -35;
+        z > -135;
+        z -= 30
+    ) {
+
+        createSpinner(
+            0,
+            1,
+            z,
+            13
+        );
+
+    }
+
+}
+
+/* =========================================================
+   SPACE
+========================================================= */
+
+function createSpace() {
+
+    box(
+        0,
+        -1,
+        -60,
+        30,
+        2,
+        130,
+        0x25254b
+    );
+
+    for (
+        let i = 0;
+        i < 50;
+        i++
+    ) {
+
+        const star =
+            new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    .15,
+                    6,
+                    6
+                ),
+                material(0xffffff)
+            );
+
+        star.position.set(
+            (Math.random() - .5) * 150,
+            Math.random() * 60,
+            -Math.random() * 180
+        );
+
+        scene.add(star);
+
+        mapObjects.push(star);
+
+    }
+
+    for (
+        let z = -25;
+        z > -145;
+        z -= 20
+    ) {
+
+        const platform =
+            box(
+                (Math.random() - .5) * 10,
+                Math.random() * 3,
+                z,
+                7,
+                2,
+                7,
+                0x7c6cff
+            );
+
+        platform.userData.floating =
+            true;
+
+    }
+
+}
+
+/* =========================================================
+   JUNGLE
+========================================================= */
+
+function createJungle() {
+
+    box(
+        0,
+        -1,
+        -60,
+        30,
+        2,
+        130,
+        0x3e8c55
+    );
+
+    for (
+        let z = -15;
+        z > -145;
+        z -= 18
+    ) {
+
+        createLog(
+            z
+        );
+
+    }
+
+}
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+function createSpinner(
+    x,
+    y,
+    z,
+    length
+) {
+
+    const group =
+        new THREE.Group();
+
+    group.position.set(
+        x,
+        y,
+        z
+    );
+
+    const beam =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                length,
+                .8,
+                1.3
+            ),
+            material(0xff3b75)
+        );
+
+    beam.castShadow = true;
+
+    group.add(beam);
+
+    const center =
+        new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                1.3,
+                1.3,
+                1.5,
+                20
+            ),
+            material(0xffff00)
+        );
+
+    center.rotation.x =
+        Math.PI / 2;
+
+    group.add(center);
+
+    group.userData.spinner =
+        true;
+
+    scene.add(group);
+
+    mapObjects.push(group);
+
+}
+
+/* =========================================================
+   HAMMER
+========================================================= */
+
+function createHammer(z) {
+
+    const group =
+        new THREE.Group();
+
+    group.position.set(
+        0,
+        6,
+        z
+    );
+
+    const pole =
+        new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                .5,
+                .5,
+                12,
+                12
+            ),
+            material(0x777777)
+        );
+
+    group.add(pole);
+
+    const hammer =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                9,
+                2,
+                2
+            ),
+            material(0xff4a32)
+        );
+
+    hammer.position.y =
+        -4;
+
+    hammer.castShadow = true;
+
+    group.add(hammer);
+
+    group.userData.hammer =
+        true;
+
+    group.userData.phase =
+        Math.random() * Math.PI * 2;
+
+    scene.add(group);
+
+    mapObjects.push(group);
+
+}
+
+/* =========================================================
+   LOG
+========================================================= */
+
+function createLog(z) {
+
+    const log =
+        new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                1.8,
+                1.8,
+                16,
+                16
+            ),
+            material(0x7b482c)
+        );
+
+    log.rotation.z =
+        Math.PI / 2;
+
+    log.position.set(
+        0,
+        2,
+        z
+    );
+
+    log.castShadow = true;
+
+    log.userData.log =
+        true;
+
+    log.userData.phase =
+        Math.random() * 10;
+
+    scene.add(log);
+
+    mapObjects.push(log);
+
+}
+
+/* =========================================================
+   FINISH
+========================================================= */
+
+function createFinish() {
+
+    finishZ = -160;
+
+    box(
+        0,
+        -1,
+        finishZ,
+        30,
+        2,
+        12,
+        0x38e58d
+    );
+
+    box(
+        -12,
+        6,
+        finishZ,
+        1,
+        12,
+        1,
+        0xffffff
+    );
+
+    box(
+        12,
+        6,
+        finishZ,
+        1,
+        12,
+        1,
+        0xffffff
+    );
+
+    box(
+        0,
+        11,
+        finishZ,
+        25,
+        1,
+        1,
+        0xffffff
+    );
+
+}
+
+/* =========================================================
+   BOTS
+========================================================= */
+
+const bots = [];
+
+function createBots() {
+
+    for (
+        const bot of bots
+    ) {
+
+        scene.remove(
+            bot.mesh
+        );
+
+    }
+
+    bots.length = 0;
+
+    for (
+        let i = 0;
+        i < TOTAL_PLAYERS - 1;
+        i++
+    ) {
+
+        const botGroup =
+            new THREE.Group();
+
+        const color =
+            new THREE.Color()
+                .setHSL(
+                    Math.random(),
+                    .8,
+                    .55
+                );
+
+        const mat =
+            new THREE.MeshStandardMaterial({
+                color
+            });
+
+        const body =
+            new THREE.Mesh(
+                new THREE.CapsuleGeometry(
+                    .45,
+                    .8,
+                    8,
+                    12
+                ),
+                mat
+            );
+
+        body.position.y =
+            1;
+
+        botGroup.add(body);
+
+        const head =
+            new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    .34,
+                    16,
+                    16
+                ),
+                headMaterial
+            );
+
+        head.position.y =
+            1.7;
+
+        botGroup.add(head);
+
+        botGroup.position.set(
+            (i - 5) * 3,
+            0,
+            10 + Math.floor(i / 6) * 5
+        );
+
+        scene.add(botGroup);
+
+        bots.push({
+
+            mesh: botGroup,
+
+            speed:
+                7 +
+                Math.random() * 4,
+
+            lane:
+                botGroup.position.x,
+
+            finished: false,
+
+            jumpTimer:
+                Math.random() * 3
+
+        });
+
+    }
+
+}
+
+/* =========================================================
+   MAP MENU
+========================================================= */
+
+const mapGrid =
+    document.getElementById(
+        "mapGrid"
+    );
+
+maps.forEach(
+    (map, index) => {
+
+        const card =
+            document.createElement(
+                "div"
+            );
+
+        card.className =
+            "mapCard" +
+            (index === 0
+                ? " selected"
+                : "");
+
+        card.innerHTML = `
+
+            <div class="mapEmoji">
+                ${map.emoji}
+            </div>
+
+            <div class="mapTitle">
+                ${map.name}
+            </div>
+
+            <div class="mapDescription">
+                ${map.description}
+            </div>
+
+        `;
+
+        card.addEventListener(
+            "click",
+            () => {
+
+                selectedMap =
+                    map;
+
+                document
+                    .querySelectorAll(
+                        ".mapCard"
+                    )
+                    .forEach(
+                        x =>
+                        x.classList.remove(
+                            "selected"
+                        )
+                    );
+
+                card.classList.add(
+                    "selected"
+                );
+
+            }
+        );
+
+        mapGrid.appendChild(card);
+
+    }
+);
+
+/* =========================================================
+   START BOT GAME
+========================================================= */
+
+document
+    .getElementById("botButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            onlineMode = false;
+
+            startLocalGame();
+
+        }
+    );
+
+function startLocalGame() {
+
+    roomCode = null;
+
+    myColor = null;
+
+    gameStarted = false;
+
+    finished = false;
+
+    playerPlace = 1;
+
+    player.position.copy(
+        playerStart
+    );
+
+    velocity.set(
+        0,
+        0,
+        0
+    );
+
+    createCourse();
+
+    createBots();
+
+    document
+        .getElementById("menu")
+        .classList.add(
+            "hidden"
+        );
+
+    runCountdown(
+        startRace
+    );
+
+}
+
+/* =========================================================
+   COUNTDOWN
+========================================================= */
+
+function runCountdown(
+    callback
+) {
+
+    const element =
+        document.getElementById(
+            "countdown"
+        );
+
+    element.classList.remove(
+        "hidden"
+    );
+
+    let count = 3;
+
+    element.textContent =
+        count;
+
+    const interval =
+        setInterval(
+            () => {
+
+                count--;
+
+                if (count > 0) {
+
+                    element.textContent =
+                        count;
+
+                } else {
+
+                    element.textContent =
+                        "GO!";
+
+                    setTimeout(
+                        () => {
+
+                            element.classList.add(
+                                "hidden"
+                            );
+
+                            clearInterval(
+                                interval
+                            );
+
+                            callback();
+
+                        },
+                        500
+                    );
+
+                }
+
+            },
+            800
+        );
+
+}
+
+/* =========================================================
+   START RACE
+========================================================= */
+
+function startRace() {
+
+    gameStarted = true;
+
+    startTime =
+        performance.now();
+
+    player.position.set(
+        0,
+        0,
+        12
+    );
+
+}
+
+/* =========================================================
+   ONLINE SERVER
+========================================================= */
+
+function connectSocket() {
+
+    if (socket) return;
+
+    socket =
+        io();
+
+    socket.on(
+        "connect",
+        () => {
+
+            setStatus(
+                "Connected to server."
+            );
+
+        }
+    );
+
+    socket.on(
+        "gameReady",
+        data => {
+
+            setStatus(
+                "Opponent connected! Starting..."
+            );
+
+            createCourse();
+
+            createBots();
+
+            document
+                .getElementById("menu")
+                .classList.add(
+                    "hidden"
+                );
+
+            runCountdown(
+                startRace
+            );
+
+        }
+    );
+
+    socket.on(
+        "opponentMove",
+        data => {
+
+            if (
+                !data ||
+                !data.player
+            ) return;
+
+            updateRemotePlayer(
+                data
+            );
+
+        }
+    );
+
+    socket.on(
+        "opponentDisconnected",
+        () => {
+
+            setStatus(
+                "Your opponent disconnected."
+            );
+
+        }
+    );
+
+}
+
+/* =========================================================
+   CREATE ONLINE ROOM
+========================================================= */
+
+document
+    .getElementById("createButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            onlineMode = true;
+
+            connectSocket();
+
+            setTimeout(
+                () => {
+
+                    socket.emit(
+                        "createGame",
+                        response => {
+
+                            if (
+                                !response ||
+                                !response.success
+                            ) {
+
+                                setStatus(
+                                    response?.error ||
+                                    "Could not create room."
+                                );
+
+                                return;
+                            }
+
+                            roomCode =
+                                response.code;
+
+                            myColor =
+                                response.color;
+
+                            document
+                                .getElementById(
+                                    "roomInfo"
+                                )
+                                .textContent =
+                                roomCode;
+
+                            setStatus(
+                                "Share this code with your friend."
+                            );
+
+                            createCourse();
+
+                            createBots();
+
+                            document
+                                .getElementById(
+                                    "menu"
+                                )
+                                .classList.add(
+                                    "hidden"
+                                );
+
+                            player.position.set(
+                                0,
+                                0,
+                                12
+                            );
+
+                            gameStarted = false;
+
+                        }
+                    );
+
+                },
+                300
+            );
+
+        }
+    );
+
+/* =========================================================
+   JOIN ONLINE ROOM
+========================================================= */
+
+document
+    .getElementById("joinButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            const code =
+                document
+                    .getElementById(
+                        "inviteInput"
+                    )
+                    .value
+                    .trim()
+                    .toUpperCase();
+
+            if (
+                code.length !== 6
+            ) {
+
+                setStatus(
+                    "Enter a 6-character code."
+                );
+
+                return;
+            }
+
+            onlineMode = true;
+
+            connectSocket();
+
+            setTimeout(
+                () => {
+
+                    socket.emit(
+                        "joinGame",
+                        code,
+                        response => {
+
+                            if (
+                                !response ||
+                                !response.success
+                            ) {
+
+                                setStatus(
+                                    response?.error ||
+                                    "Could not join room."
+                                );
+
+                                return;
+                            }
+
+                            roomCode =
+                                response.code;
+
+                            myColor =
+                                response.color;
+
+                            document
+                                .getElementById(
+                                    "roomInfo"
+                                )
+                                .textContent =
+                                roomCode;
+
+                            setStatus(
+                                "Joined! Waiting for race..."
+                            );
+
+                        }
+                    );
+
+                },
+                300
+            );
+
+        }
+    );
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+function setStatus(
+    message
+) {
+
+    document
+        .getElementById(
+            "status"
+        )
+        .textContent =
+        message;
+
+}
+
+/* =========================================================
+   REMOTE PLAYER
+========================================================= */
+
+function updateRemotePlayer(
+    data
+) {
+
+    if (
+        !data ||
+        !data.player
+    ) return;
+
+    const id =
+        data.player.id ||
+        "opponent";
+
+    let remote =
+        remotePlayers[id];
+
+    if (!remote) {
+
+        remote =
+            new THREE.Group();
+
+        const body =
+            new THREE.Mesh(
+                new THREE.CapsuleGeometry(
+                    .45,
+                    .8,
+                    8,
+                    12
+                ),
+                material(
+                    0x32a8ff
+                )
+            );
+
+        body.position.y = 1;
+
+        remote.add(body);
+
+        const head =
+            new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    .34,
+                    16,
+                    16
+                ),
+                headMaterial
+            );
+
+        head.position.y = 1.7;
+
+        remote.add(head);
+
+        scene.add(remote);
+
+        remotePlayers[id] =
+            remote;
+
+    }
+
+    if (
+        data.player.position
+    ) {
+
+        remote.position.set(
+            data.player.position.x,
+            data.player.position.y,
+            data.player.position.z
+        );
+
+    }
+
+}
+
+/* =========================================================
+   SEND POSITION
+========================================================= */
+
+let lastNetworkUpdate = 0;
+
+function networkUpdate() {
+
+    if (
+        !onlineMode ||
+        !socket ||
+        !socket.connected ||
+        !roomCode ||
+        !gameStarted
+    ) return;
+
+    const now =
+        performance.now();
+
+    if (
+        now - lastNetworkUpdate <
+        80
+    ) return;
+
+    lastNetworkUpdate =
+        now;
+
+    socket.emit(
+        "makeMove",
+        {
+            type: "position",
+
+            player: {
+                id: socket.id,
+
+                position: {
+                    x: player.position.x,
+                    y: player.position.y,
+                    z: player.position.z
+                }
+            }
+        }
+    );
+
+}
+
+/* =========================================================
+   UPDATE PLAYER
+========================================================= */
+
+function updatePlayer(
+    dt
+) {
+
+    if (!gameStarted) return;
+
+    let inputX = 0;
+    let inputZ = 0;
+
+    if (
+        keys["a"] ||
+        keys["arrowleft"]
+    ) {
+        inputX -= 1;
+    }
+
+    if (
+        keys["d"] ||
+        keys["arrowright"]
+    ) {
+        inputX += 1;
+    }
+
+    if (
+        keys["w"] ||
+        keys["arrowup"]
+    ) {
+        inputZ -= 1;
+    }
+
+    if (
+        keys["s"] ||
+        keys["arrowdown"]
+    ) {
+        inputZ += 1;
+    }
+
+    inputX += joyX;
+
+    inputZ += joyY;
+
+    const length =
+        Math.sqrt(
+            inputX * inputX +
+            inputZ * inputZ
+        );
+
+    if (length > 1) {
+
+        inputX /= length;
+        inputZ /= length;
+
+    }
+
+    let speed =
+        moveSpeed;
+
+    if (
+        selectedMap.id === "ice"
+    ) {
+
+        speed *= 1.25;
+
+    }
+
+    velocity.x =
+        THREE.MathUtils.lerp(
+            velocity.x,
+            inputX * speed,
+            .18
+        );
+
+    velocity.z =
+        THREE.MathUtils.lerp(
+            velocity.z,
+            inputZ * speed,
+            .18
+        );
+
+    velocity.y +=
+        gravity * dt;
+
+    player.position.x +=
+        velocity.x * dt;
+
+    player.position.z +=
+        velocity.z * dt;
+
+    player.position.y +=
+        velocity.y * dt;
+
+    if (
+        player.position.y <= 0
+    ) {
+
+        player.position.y = 0;
+
+        velocity.y = 0;
+
+        onGround = true;
+
+        jumping = false;
+
+    }
+
+    player.position.x =
+        THREE.MathUtils.clamp(
+            player.position.x,
+            -13,
+            13
+        );
+
+    if (
+        player.position.z <
+        finishZ - 10
+    ) {
+
+        finishRace();
+
+    }
+
+    if (
+        player.position.y < -8
+    ) {
+
+        respawnPlayer();
+
+    }
+
+}
+
+/* =========================================================
+   RESPAWN
+========================================================= */
+
+function respawnPlayer() {
+
+    player.position.set(
+        0,
+        2,
+        12
+    );
+
+    velocity.set(
+        0,
+        0,
+        0
+    );
+
+}
+
+/* =========================================================
+   BOTS UPDATE
+========================================================= */
+
+function updateBots(
+    dt
+) {
+
+    if (!gameStarted) return;
+
+    for (
+        const bot
+        of bots
+    ) {
+
+        if (bot.finished)
+            continue;
+
+        bot.mesh.position.z -=
+            bot.speed * dt;
+
+        bot.jumpTimer -= dt;
+
+        if (
+            bot.jumpTimer <= 0
+        ) {
+
+            bot.mesh.position.y =
+                2;
+
+            bot.jumpTimer =
+                1.5 +
+                Math.random() * 2;
+
+        } else {
+
+            bot.mesh.position.y =
+                Math.max(
+                    0,
+                    bot.mesh.position.y -
+                    dt * 5
+                );
+
+        }
+
+        bot.mesh.position.x =
+            THREE.MathUtils.lerp(
+                bot.mesh.position.x,
+                bot.lane,
+                .03
+            );
+
+        if (
+            bot.mesh.position.z <
+            finishZ
+        ) {
+
+            bot.finished = true;
+
+        }
+
+    }
+
+}
+
+/* =========================================================
+   OBSTACLES UPDATE
+========================================================= */
+
+function updateObstacles(
+    time
+) {
+
+    for (
+        const object
+        of mapObjects
+    ) {
+
+        if (
+            object.userData.spinner
+        ) {
+
+            object.rotation.y =
+                time * 2;
+
+        }
+
+        if (
+            object.userData.hammer
+        ) {
+
+            object.rotation.z =
+                Math.sin(
+                    time * 2 +
+                    object.userData.phase
+                ) * .9;
+
+        }
+
+        if (
+            object.userData.moving
+        ) {
+
+            object.position.x =
+                THREE.MathUtils.lerp(
+                    object.userData.startX,
+                    object.userData.endX,
+                    (
+                        Math.sin(
+                            time * 1.5 +
+                            object.userData.phase
+                        ) + 1
+                    ) / 2
+                );
+
+        }
+
+        if (
+            object.userData.log
+        ) {
+
+            object.rotation.x =
+                time * 2 +
+                object.userData.phase;
+
+        }
+
+        if (
+            object.userData.floating
+        ) {
+
+            object.position.y =
+                1.5 +
+                Math.sin(
+                    time * 2
+                ) * 1.2;
+
+        }
+
+    }
+
+}
+
+/* =========================================================
+   COLLISIONS
+========================================================= */
+
+function checkCollisions() {
+
+    if (!gameStarted) return;
+
+    playerBox.setFromObject(
+        player
+    );
+
+    for (
+        const object
+        of mapObjects
+    ) {
+
+        if (
+            !object.visible
+        ) continue;
+
+        if (
+            object.userData.hazard
+        ) {
+
+            const hazardBox =
+                new THREE.Box3()
+                    .setFromObject(
+                        object
+                    );
+
+            if (
+                playerBox.intersectsBox(
+                    hazardBox
+                )
+            ) {
+
+                respawnPlayer();
+
+                return;
+
+            }
+
+        }
+
+        if (
+            object.userData.spinner ||
+            object.userData.hammer ||
+            object.userData.moving ||
+            object.userData.log
+        ) {
+
+            const obstacleBox =
+                new THREE.Box3()
+                    .setFromObject(
+                        object
+                    );
+
+            obstacleBox.expandByScalar(
+                -.2
+            );
+
+            if (
+                playerBox.intersectsBox(
+                    obstacleBox
+                )
+            ) {
+
+                velocity.z +=
+                    10;
+
+                velocity.x +=
+                    (
+                        player.position.x -
+                        object.position.x
+                    ) * 2;
+
+            }
+
+        }
+
+    }
+
+}
+
+/* =========================================================
+   POSITION
+========================================================= */
+
+function updatePosition() {
+
+    let place = 1;
+
+    for (
+        const bot
+        of bots
+    ) {
+
+        if (
+            bot.mesh.position.z >
+            player.position.z
+        ) {
+
+            place++;
+
+        }
+
+    }
+
+    playerPlace = place;
+
+    document
+        .getElementById(
+            "position"
+        )
+        .textContent =
+        `${place} / ${TOTAL_PLAYERS}`;
+
+}
+
+/* =========================================================
+   FINISH
+========================================================= */
+
+function finishRace() {
+
+    if (finished)
+        return;
+
+    finished = true;
+
+    gameStarted = false;
+
+    const seconds =
+        (
+            performance.now() -
+            startTime
+        ) / 1000;
+
+    document
+        .getElementById(
+            "resultTitle"
+        )
+        .textContent =
+        playerPlace === 1
+            ? "🏆 YOU WON!"
+            : "🏁 FINISHED!";
+
+    document
+        .getElementById(
+            "resultText"
+        )
+        .textContent =
+        `You finished ${playerPlace}${ordinal(playerPlace)} in ${seconds.toFixed(2)} seconds.`;
+
+    document
+        .getElementById(
+            "result"
+        )
+        .classList.remove(
+            "hidden"
+        );
+
+}
+
+function ordinal(n) {
+
+    if (
+        n % 100 >= 11 &&
+        n % 100 <= 13
+    )
+        return "th";
+
+    switch (n % 10) {
+
+        case 1: return "st";
+        case 2: return "nd";
+        case 3: return "rd";
+        default: return "th";
+
+    }
+
+}
+
+/* =========================================================
+   RESTART
+========================================================= */
+
+document
+    .getElementById(
+        "restartButton"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            document
+                .getElementById(
+                    "result"
+                )
+                .classList.add(
+                    "hidden"
+                );
+
+            if (onlineMode) {
+
+                runCountdown(
+                    startRace
+                );
+
+            } else {
+
+                startLocalGame();
+
+            }
+
+        }
+    );
+
+/* =========================================================
+   CAMERA
+========================================================= */
+
+function updateCamera(
+    dt
+) {
+
+    const target =
+        new THREE.Vector3(
+            player.position.x,
+            player.position.y + 3,
+            player.position.z + 7
+        );
+
+    camera.position.lerp(
+        target,
+        .08
+    );
+
+    const lookAt =
+        new THREE.Vector3(
+            player.position.x,
+            player.position.y + 1,
+            player.position.z - 8
+        );
+
+    camera.lookAt(
+        lookAt
+    );
+
+}
+
+/* =========================================================
+   TIMER
+========================================================= */
+
+function updateTimer() {
+
+    if (!gameStarted)
+        return;
+
+    const elapsed =
+        (
+            performance.now() -
+            startTime
+        ) / 1000;
+
+    const minutes =
+        Math.floor(
+            elapsed / 60
+        );
+
+    const seconds =
+        Math.floor(
+            elapsed % 60
+        );
+
+    document
+        .getElementById(
+            "timer"
+        )
+        .textContent =
+        `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+
+}
+
+/* =========================================================
+   ANIMATION LOOP
+========================================================= */
+
+let previous =
+    performance.now();
+
+function animate() {
+
+    requestAnimationFrame(
+        animate
+    );
+
+    const now =
+        performance.now();
+
+    const dt =
+        Math.min(
+            (now - previous) / 1000,
+            .05
+        );
+
+    previous = now;
+
+    const time =
+        now / 1000;
+
+    updatePlayer(dt);
+
+    updateBots(dt);
+
+    updateObstacles(time);
+
+    checkCollisions();
+
+    updatePosition();
+
+    updateTimer();
+
+    networkUpdate();
+
+    updateCamera(dt);
+
+    renderer.render(
+        scene,
+        camera
+    );
+
+}
+
+animate();
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+window.addEventListener(
+    "resize",
+    () => {
+
+        camera.aspect =
+            innerWidth /
+            innerHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+            innerWidth,
+            innerHeight
+        );
+
+    }
+);
+
+/* =========================================================
+   INITIAL CAMERA
+========================================================= */
+
+camera.position.set(
+    0,
+    7,
+    25
+);
+
+camera.lookAt(
+    0,
+    1,
+    0
+);
+
+createCourse();
+
+</script>
+
+</body>
+</html>
